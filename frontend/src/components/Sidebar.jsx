@@ -1,10 +1,7 @@
-// Left navigation: Home returns to the dashboard, About Us opens the clinic page.
-export default function Sidebar({ view, onNavigate, me, onSignOut }) {
-  const items = [
-    { id: 'home', label: 'Home' },
-    { id: 'about', label: 'About Us' },
-  ]
+import { NavLink } from 'react-router-dom'
 
+// Left navigation: Home returns to the dashboard, About Us opens the clinic page.
+export default function Sidebar({ me, onSignOut }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -25,33 +22,33 @@ export default function Sidebar({ view, onNavigate, me, onSignOut }) {
       </div>
 
       <nav className="side-nav" aria-label="Main">
-        {items.map((item) => (
-          <button
-            key={item.id}
-            className={`side-link ${view === item.id ? 'side-on' : ''}`}
-            onClick={() => onNavigate(item.id)}
-          >
-            {item.id === 'home' && (
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="side-icon">
-                <path
-                  d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-8.5Z"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
-            {item.id === 'about' && (
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="side-icon">
-                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                <path d="M12 11v6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                <circle cx="12" cy="7.5" r="1.1" fill="currentColor" />
-              </svg>
-            )}
-            {item.label}
-          </button>
-        ))}
+        <NavLink
+          to="/app"
+          end
+          className={({ isActive }) => (isActive ? 'side-link side-on' : 'side-link')}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="side-icon">
+            <path
+              d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-8.5Z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Home
+        </NavLink>
+        <NavLink
+          to="/app/about"
+          className={({ isActive }) => (isActive ? 'side-link side-on' : 'side-link')}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="side-icon">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M12 11v6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            <circle cx="12" cy="7.5" r="1.1" fill="currentColor" />
+          </svg>
+          About Us
+        </NavLink>
       </nav>
 
       <div className="side-foot">

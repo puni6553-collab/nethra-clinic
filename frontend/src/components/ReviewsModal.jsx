@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import StarRating from './StarRating.jsx'
 
 // Synthetic patient reviews — the app ships no real patient data.
-const REVIEWS = [
+// Exported so the landing page can surface the same quotes inline.
+export const REVIEWS = [
   {
     name: 'Ananya R.',
     score: 5,
@@ -54,7 +55,7 @@ export default function ReviewsModal({ open, onClose }) {
   return (
     <div className="modal-backdrop" onClick={onClose} role="presentation">
       <div
-        className="modal-card reviews-modal"
+        className="modal-card"
         role="dialog"
         aria-modal="true"
         aria-label="Patient reviews"

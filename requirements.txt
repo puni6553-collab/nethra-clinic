@@ -23,6 +23,9 @@ sqlmodel==0.0.48
 langchain>=0.3.0
 langchain-core>=0.3.0
 langchain-google-genai>=2.0.0
+# llm.py imports ChatOpenAI for LLM_PROVIDER=openai. It used to arrive only
+# as a transitive dependency of ragas, so list it directly.
+langchain-openai>=1.0.0
 
 # Iteration 3: RAG over the clinic documents — chunking, Chroma vector
 # store, BM25 keyword search and the hybrid (EnsembleRetriever) used by chat.
@@ -51,11 +54,15 @@ ragas==0.4.3
 # These are the verified-working versions; do not blindly upgrade them:
 #   pandas 3.1.1  -> blocked; 2.2.3 works
 #   pyarrow 26.x  -> blocked; 18.1.0 works
-#   datasets 5.x  -> needs pyarrow>=24, so it is pinned to 3.6.0 here.
-# ragas declares datasets>=4 but works with 3.6.0 — verified.
+# datasets is pure Python, but it pins a pyarrow floor: 4.1+ wants pyarrow>=21
+# and 5.x wants newer still, which would force an upgrade past the pyarrow
+# that SAC blocks. 4.0.0 is the newest one happy with pyarrow>=15, and it is
+# the lowest version ragas accepts (ragas 0.4.3 declares datasets>=4.0.0, so
+# a lower pin makes `pip install -r requirements.txt` fail with
+# ResolutionImpossible — do not go back to 3.6.0).
 pandas==2.2.3
 pyarrow==18.1.0
-datasets==3.6.0
+datasets==4.0.0
 
 # Iteration 6: MCP both ways — the official SDK (stay on 1.x, 2.x renamed
 # FastMCP and langchain-mcp-adapters needs 1.x), the adapter that turns a

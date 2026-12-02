@@ -34,6 +34,10 @@ export default function Dashboard({ me }) {
   const label =
     me.role === 'staff' ? 'Clinic overview' : me.role === 'doctor' ? 'My day at a glance' : 'Your visits at a glance'
 
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  const firstName = (me.name || '').replace(/^Dr\.?\s*/, '').split(' ')[0] || me.name
+
   const stats = [
     { num: todayCount, label: 'Booked today', tone: '' },
     { num: booked.length, label: 'Active bookings', tone: '' },
@@ -48,6 +52,7 @@ export default function Dashboard({ me }) {
     <section className="card">
       <div className="dash-head">
         <div>
+          <p className="section-kicker">{greeting}, {firstName}</p>
           <h2 className="section-title">Dashboard</h2>
           <p className="muted small">{label} · {today}</p>
         </div>

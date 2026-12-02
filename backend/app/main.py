@@ -13,7 +13,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -129,3 +129,35 @@ async def validation_handler(request: Request, exc: RequestValidationError) -> J
         status_code=422,
         content={"detail": {"code": "VALIDATION_ERROR", "message": message}},
     )
+
+
+@app.get("/{full_path:path}", include_in_schema=False, response_model=None)
+def spa(full_path: str) -> FileResponse | JSONResponse:
+    """SPA fallback so the React router owns any URL the API does not.
+
+    Registered last, so every /api/..., /docs, /health and the /assets mount
+    above win first. Anything else that names a real file in frontend/dist
+    (favicon.svg, og-image.png, ...) is served as-is; every other path gets
+    index.html and the router decides — that is what makes deep links like
+    /about survive a refresh.
+    """
+    if full_path.startswith("api/"):
+        raise HTTPException(status_code=404)
+
+    if full_path:
+        candidate = (DIST_DIR / full_path).resolve()
+        # Never serve outside dist (path traversal: /../backend/app/...)
+        if str(candidate).startswith(str(DIST_DIR.resolve())) and candidate.is_file():
+            return FileResponse(candidate)
+
+    page = DIST_DIR / "index.html"
+    if not page.exists():
+        return JSONResponse(
+            content={
+                "name": "NetraCare API (UI not built)",
+                "docs": "/docs",
+                "how_to_build": "cd frontend && npm run build",
+                "note": "The web UI has not been built yet, so this is the API only.",
+            }
+        )
+    return FileResponse(page, headers={"Cache-Control": "no-cache"})

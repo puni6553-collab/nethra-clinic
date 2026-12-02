@@ -22,8 +22,8 @@ function newThreadId() {
   return `t-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-// Gemini spark — the four-point star mark, inline SVG like the rest of the
-// app's branding (there are no image assets in this project).
+// Assistant spark — the four-point star mark, inline SVG, drawn in the
+// clinic's own teal so the widget matches the rest of the branding.
 function GeminiSpark({ className = '' }) {
   return (
     <svg
@@ -40,9 +40,9 @@ function GeminiSpark({ className = '' }) {
       />
       <defs>
         <linearGradient id="gemini-grad" x1="4.8" y1="20" x2="19.2" y2="4" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#4285F4" />
-          <stop offset="0.5" stopColor="#9B72CB" />
-          <stop offset="1" stopColor="#D96570" />
+          <stop offset="0" stopColor="#5fc3ce" />
+          <stop offset="0.55" stopColor="#15909f" />
+          <stop offset="1" stopColor="#0d6e7a" />
         </linearGradient>
       </defs>
     </svg>

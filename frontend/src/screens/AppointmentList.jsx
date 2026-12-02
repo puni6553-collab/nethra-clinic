@@ -24,7 +24,13 @@ export default function AppointmentList({
       <h2 className="section-title">{title}</h2>
 
       {appointments.length === 0 ? (
-        <p className="muted">{empty}</p>
+        <div className="empty-state">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="empty-icon">
+            <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M4 10h16M8.5 3v4M15.5 3v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+          <p className="muted">{empty}</p>
+        </div>
       ) : (
         <div className="table-wrap">
           <table>

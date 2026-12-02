@@ -1,0 +1,17 @@
+{
+  "name": "NetraCare Eye Clinic",
+  "short_name": "NetraCare",
+  "description": "Book eye-clinic appointments in minutes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f161b",
+  "theme_color": "#0f161b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
