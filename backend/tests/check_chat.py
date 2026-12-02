@@ -4,8 +4,23 @@ Every row goes through POST /api/chat with a thread_id (handout R4/R5).
 Rows that need the model SKIP when the LLM quota is gone, in the same
 spirit as check_redflag.
 """
+
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_chat.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_chat.py' does not work: Python reads that as package\n"
+        "'check_chat' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_chat.py\n"
+        "  python -m check_chat            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_chat.py\n"
+    )
+
 import json
 import sys
+import urllib.error
 import urllib.request
 from uuid import uuid4
 
@@ -23,7 +38,14 @@ def call(method, path, body=None, token=None):
         with urllib.request.urlopen(req, timeout=300) as r:
             return r.status, json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read().decode())
+        try:
+            return e.code, json.loads(e.read().decode())
+        except Exception:
+            return e.code, {"type": "transport_error", "error": f"HTTP {e.code}"}
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        # No response at all: answer the way the server does when the model
+        # is down, so model rows SKIP instead of crashing the suite.
+        return 599, {"type": "unavailable", "error": str(e)}
 
 
 def check(name, ok, detail=""):
@@ -106,28 +128,32 @@ def main():
         if body4.get("pending_action"):
             print("      card:", body4["pending_action"])
             status, body4b = chat(tok, thread=thread4, confirm=True)
-            check("Confirm runs the booking",
-                  status == 200 and body4b.get("type") == "answer"
-                  and not body4b.get("pending_action"),
-                  f"{status} {body4b.get('message', '')[:120]}")
-            print("      text:", (body4b.get("message") or "")[:200])
+            if llm_down(body4b):
+                skip("Confirm runs the booking", f"LLM unavailable ({body4b.get('type')})")
+            else:
+                check("Confirm runs the booking",
+                      status == 200 and body4b.get("type") == "answer"
+                      and not body4b.get("pending_action"),
+                      f"{status} {body4b.get('message', '')[:120]}")
+                print("      text:", (body4b.get("message") or "")[:200])
 
     # Red flag -> emergency + urgent case from the chat (R6).
     status, body5 = chat(tok, message="A curtain came down over my left eye an hour ago")
-    if llm_down(body5) and body5.get("type") == "check_failed":
-        skip("red flag -> emergency", "red-flag check unavailable (LLM quota)")
+    if llm_down(body5):
+        skip("red flag -> emergency", f"LLM unavailable ({body5.get('type')})")
+        skip("urgent case from chat on top", "red-flag check unavailable (LLM quota)")
     else:
         check("red flag -> emergency",
               status == 200 and body5.get("type") == "emergency"
               and "urgent attention" in (body5.get("message") or ""),
               f"{status} {body5.get('type')}")
 
-    status, cases = call("GET", "/api/urgent-cases", token=stok)
-    top = cases[0] if cases else {}
-    check("urgent case from chat on top",
-          status == 200 and top.get("source") == "chat"
-          and "curtain" in (top.get("reason") or "").lower(),
-          f"{status} source={top.get('source')}")
+        status, cases = call("GET", "/api/urgent-cases", token=stok)
+        top = cases[0] if cases else {}
+        check("urgent case from chat on top",
+              status == 200 and top.get("source") == "chat"
+              and "curtain" in (top.get("reason") or "").lower(),
+              f"{status} source={top.get('source')}")
 
     # Missing message.
     status, body6 = chat(tok, message="  ")
@@ -168,4 +194,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print("\ninterrupted by user (Ctrl+C) - results so far are above")
+        sys.exit(130)

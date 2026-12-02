@@ -7,6 +7,19 @@ Run:  venv\\Scripts\\python.exe tests\\check_api.py
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_api.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_api.py' does not work: Python reads that as package\n"
+        "'check_api' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_api.py\n"
+        "  python -m check_api            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_api.py\n"
+    )
+
 import json
 import sys
 import urllib.error
@@ -650,4 +663,8 @@ def _token_for(who: str, *tokens: str) -> str:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\ninterrupted by user (Ctrl+C) - results so far are above")
+        sys.exit(130)

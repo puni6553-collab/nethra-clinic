@@ -33,6 +33,16 @@ Inspection:   npx @modelcontextprotocol/inspector
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "mcp_server.py is a script - it is run directly, never imported.\n"
+        "'python -m mcp_server.py' does not work: Python reads that as package\n"
+        "'mcp_server' plus module 'py'.\n"
+        "\n"
+        "Run it instead:\n"
+        "  .\\venv\\Scripts\\python backend\\mcp_server.py  (from the project root)\n"
+    )
+
 import sys
 from datetime import date as date_cls, timedelta
 from pathlib import Path

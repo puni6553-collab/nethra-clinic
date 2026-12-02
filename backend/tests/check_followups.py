@@ -12,6 +12,19 @@ Run:  venv\\Scripts\\python.exe tests\\check_followups.py   (server running)
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_followups.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_followups.py' does not work: Python reads that as package\n"
+        "'check_followups' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_followups.py\n"
+        "  python -m check_followups            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_followups.py\n"
+    )
+
 import json
 import sys
 import urllib.error

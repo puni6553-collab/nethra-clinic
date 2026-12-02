@@ -6,6 +6,16 @@ clinic would print on a poster. Patient data never appears in this file.
 """
 from __future__ import annotations
 
+if __package__ in (None, ""):
+    raise SystemExit(
+        "app.routers.clinic is a library module - it has no command-line entry point.\n"
+        "Every file in backend\\app is imported by the server, never run directly.\n"
+        "\n"
+        "Start the website instead (from the project root):\n"
+        "  .\\start.ps1\n"
+        "Then open http://127.0.0.1:8000"
+    )
+
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends

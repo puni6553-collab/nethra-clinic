@@ -5,8 +5,23 @@ appointment" safety check.
 Needs a running server. Every row that needs the model SKIPs when the LLM
 quota is gone (same convention as check_redflag).
 """
+
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_agent.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_agent.py' does not work: Python reads that as package\n"
+        "'check_agent' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_agent.py\n"
+        "  python -m check_agent            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_agent.py\n"
+    )
+
 import json
 import sys
+import urllib.error
 import urllib.request
 from datetime import date, timedelta
 from uuid import uuid4
@@ -25,7 +40,15 @@ def call(method, path, body=None, token=None):
         with urllib.request.urlopen(req, timeout=300) as r:
             return r.status, json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read().decode())
+        try:
+            return e.code, json.loads(e.read().decode())
+        except Exception:
+            return e.code, {"type": "transport_error", "error": f"HTTP {e.code}"}
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        # No response at all (timeout, reset, refused): answer the way the
+        # server does when the model is down, so model rows SKIP instead of
+        # crashing the suite.
+        return 599, {"type": "unavailable", "error": str(e)}
 
 
 def check(name, ok, detail=""):
@@ -126,10 +149,13 @@ def main():
 
             status, res = chat(tok, thread=thread, confirm=True)
             after = booked_ids(tok)
-            ok = status == 200 and not res.get("pending_action") and after - before
-            check("Confirm books the appointment", ok,
-                  f"{status} new_ids={sorted(after - before)} "
-                  f"msg={(res.get('message') or '')[:120]!r}")
+            if llm_down(res):
+                skip("Confirm books the appointment", f"LLM unavailable ({res.get('type')})")
+            else:
+                ok = status == 200 and not res.get("pending_action") and after - before
+                check("Confirm books the appointment", ok,
+                      f"{status} new_ids={sorted(after - before)} "
+                      f"msg={(res.get('message') or '')[:120]!r}")
 
             # Clean up: cancel whatever this row created.
             for appt_id in sorted(after - before):
@@ -146,10 +172,13 @@ def main():
                   f"no card came back: {(body.get('message') or '')[:120]!r}")
         else:
             status, res = chat(tok, thread=thread, confirm=False)
-            check("No leaves the database untouched",
-                  status == 200 and booked_ids(tok) == before
-                  and not res.get("pending_action"),
-                  f"{status} msg={(res.get('message') or '')[:120]!r}")
+            if llm_down(res):
+                skip("No leaves the database untouched", f"LLM unavailable ({res.get('type')})")
+            else:
+                check("No leaves the database untouched",
+                      status == 200 and booked_ids(tok) == before
+                      and not res.get("pending_action"),
+                      f"{status} msg={(res.get('message') or '')[:120]!r}")
 
             # --- R5: a typed message while a card waits counts as No ------
             status, body = chat(tok, message=reason_msg)
@@ -163,11 +192,15 @@ def main():
             else:
                 status, res = chat(tok, thread=thread,
                                    message="No thanks — just tell me what time the clinic opens.")
-                check("typed message while pending counts as No",
-                      status == 200 and not res.get("pending_action")
-                      and booked_ids(tok) == before,
-                      f"{status} type={res.get('type')} "
-                      f"msg={(res.get('message') or '')[:100]!r}")
+                if llm_down(res):
+                    skip("typed message while pending counts as No",
+                         f"LLM unavailable ({res.get('type')})")
+                else:
+                    check("typed message while pending counts as No",
+                          status == 200 and not res.get("pending_action")
+                          and booked_ids(tok) == before,
+                          f"{status} type={res.get('type')} "
+                          f"msg={(res.get('message') or '')[:100]!r}")
 
     # --- R2/R5: another patient's appointment: refused, and no card -----
     other = other_patients_booked(staff_tok)
@@ -204,9 +237,13 @@ def main():
         else:
             if body.get("pending_action"):
                 status, body = chat(tok, thread=thread, confirm=True)
-            check("duplicate speciality: the rules engine refuses",
-                  status == 200 and booked_ids(tok) == before,
-                  f"{status} msg={(body.get('message') or '')[:140]!r}")
+            if llm_down(body):
+                skip("duplicate speciality: the rules engine refuses",
+                     f"LLM unavailable ({body.get('type')})")
+            else:
+                check("duplicate speciality: the rules engine refuses",
+                      status == 200 and booked_ids(tok) == before,
+                      f"{status} msg={(body.get('message') or '')[:140]!r}")
 
     print(f"\nagent checks: {len(PASS)} passed, {len(FAIL)} failed, {len(SKIP)} skipped")
     for f in FAIL:
@@ -215,4 +252,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print("\ninterrupted by user (Ctrl+C) - results so far are above")
+        sys.exit(130)

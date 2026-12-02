@@ -19,6 +19,19 @@ Every check here mirrors a row of the brief's section 10 or R1 itself:
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_approvals.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_approvals.py' does not work: Python reads that as package\n"
+        "'check_approvals' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_approvals.py\n"
+        "  python -m check_approvals            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_approvals.py\n"
+    )
+
 import os
 import sys
 import tempfile

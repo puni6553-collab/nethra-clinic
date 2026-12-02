@@ -14,6 +14,19 @@ Run:  venv\\Scripts\\python.exe tests\\check_lab.py   (API on :8000)
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_lab.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_lab.py' does not work: Python reads that as package\n"
+        "'check_lab' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_lab.py\n"
+        "  python -m check_lab            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_lab.py\n"
+    )
+
 import csv
 import json
 import os

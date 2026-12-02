@@ -4,6 +4,16 @@ Role checks live here in the backend — the screens only render what they get.
 """
 from __future__ import annotations
 
+if __package__ in (None, ""):
+    raise SystemExit(
+        "app.routers.llm_routes is a library module - it has no command-line entry point.\n"
+        "Every file in backend\\app is imported by the server, never run directly.\n"
+        "\n"
+        "Start the website instead (from the project root):\n"
+        "  .\\start.ps1\n"
+        "Then open http://127.0.0.1:8000"
+    )
+
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException

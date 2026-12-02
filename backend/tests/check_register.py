@@ -7,6 +7,19 @@ Run:  venv\\Scripts\\python.exe tests\\check_register.py
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_register.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_register.py' does not work: Python reads that as package\n"
+        "'check_register' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_register.py\n"
+        "  python -m check_register            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_register.py\n"
+    )
+
 import json
 import secrets
 import sys

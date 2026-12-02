@@ -8,6 +8,19 @@ Run:  venv\\Scripts\\python.exe tests\\verify_rules.py
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "verify_rules.py is a test script - it is run directly, never imported.\n"
+        "'python -m verify_rules.py' does not work: Python reads that as package\n"
+        "'verify_rules' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python verify_rules.py\n"
+        "  python -m verify_rules            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\verify_rules.py\n"
+    )
+
 import os
 import sqlite3
 import sys

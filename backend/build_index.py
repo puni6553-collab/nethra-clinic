@@ -9,6 +9,16 @@ Chunks documents/*.md on ## headings, embeds them with the Gemini model in
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "build_index.py is a script - it is run directly, never imported.\n"
+        "'python -m build_index.py' does not work: Python reads that as package\n"
+        "'build_index' plus module 'py'.\n"
+        "\n"
+        "Run it instead:\n"
+        "  ..\\venv\\Scripts\\python build_index.py  (from backend\\)\n"
+    )
+
 import os
 import sys
 

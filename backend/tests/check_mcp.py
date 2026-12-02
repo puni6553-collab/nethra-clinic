@@ -15,6 +15,19 @@ Run (no server needed):  venv\\Scripts\\python.exe tests\\check_mcp.py
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_mcp.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_mcp.py' does not work: Python reads that as package\n"
+        "'check_mcp' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_mcp.py\n"
+        "  python -m check_mcp            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_mcp.py\n"
+    )
+
 import asyncio
 import csv
 import json

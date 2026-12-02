@@ -22,6 +22,19 @@ Run:  venv\\Scripts\\python.exe tests\\check_leave.py   (no server needed)
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_leave.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_leave.py' does not work: Python reads that as package\n"
+        "'check_leave' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_leave.py\n"
+        "  python -m check_leave            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_leave.py\n"
+    )
+
 import csv
 import json
 import os

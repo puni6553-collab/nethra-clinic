@@ -16,6 +16,16 @@ Iterations 3 (chat) and 4 (agent) call check_red_flags as-is — keep it here.
 """
 from __future__ import annotations
 
+if __package__ in (None, ""):
+    raise SystemExit(
+        "app.llm is a library module - it has no command-line entry point.\n"
+        "Every file in backend\\app is imported by the server, never run directly.\n"
+        "\n"
+        "Start the website instead (from the project root):\n"
+        "  .\\start.ps1\n"
+        "Then open http://127.0.0.1:8000"
+    )
+
 import json
 import time
 from typing import Literal, Optional

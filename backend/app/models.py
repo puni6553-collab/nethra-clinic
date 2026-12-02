@@ -8,6 +8,17 @@ Iteration 2 adds appointment.reason / appointment.doctor_note, patient
 profiles (general_health, allergies) and the urgent_cases table that the
 red-flag check writes to.
 """
+
+if __package__ in (None, ""):
+    raise SystemExit(
+        "app.models is a library module - it has no command-line entry point.\n"
+        "Every file in backend\\app is imported by the server, never run directly.\n"
+        "\n"
+        "Start the website instead (from the project root):\n"
+        "  .\\start.ps1\n"
+        "Then open http://127.0.0.1:8000"
+    )
+
 from typing import Optional
 
 from sqlmodel import Field, SQLModel

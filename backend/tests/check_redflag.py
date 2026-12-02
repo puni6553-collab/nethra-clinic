@@ -14,6 +14,19 @@ the rows you asked for.
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_redflag.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_redflag.py' does not work: Python reads that as package\n"
+        "'check_redflag' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_redflag.py\n"
+        "  python -m check_redflag            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_redflag.py\n"
+    )
+
 import csv
 import os
 import sys

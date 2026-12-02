@@ -13,6 +13,19 @@ Run:  venv\\Scripts\\python.exe tests\\check_skills.py   (server on :8000)
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "check_skills.py is a test script - it is run directly, never imported.\n"
+        "'python -m check_skills.py' does not work: Python reads that as package\n"
+        "'check_skills' plus module 'py'.\n"
+        "\n"
+        "Run it instead (from backend\\tests):\n"
+        "  python check_skills.py\n"
+        "  python -m check_skills            (module name, no .py)\n"
+        "or from backend\\:\n"
+        "  ..\\venv\\Scripts\\python tests\\check_skills.py\n"
+    )
+
 import csv
 import json
 import sys

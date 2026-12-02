@@ -18,6 +18,19 @@ module only translates it.
 """
 from __future__ import annotations
 
+if __package__ in (None, ""):
+    raise SystemExit(
+        "app.actions is a library module - it has no command-line entry point.\n"
+        "Every file in backend\\app is imported by the server, never run directly.\n"
+        "\n"
+        "Start the website instead (from the project root):\n"
+        "  .\\start.ps1\n"
+        "Then open http://127.0.0.1:8000\n"
+        "\n"
+        "To use this module, import it from backend\\:\n"
+        "  from app import actions"
+    )
+
 import json
 from dataclasses import dataclass, field
 from typing import Any

@@ -16,6 +16,16 @@ plain start always works.
 """
 from __future__ import annotations
 
+if __name__ != "__main__":
+    raise SystemExit(
+        "run.py is a script - it is run directly, never imported.\n"
+        "'python -m run.py' does not work: Python reads that as package\n"
+        "'run' plus module 'py'.\n"
+        "\n"
+        "Run it instead:\n"
+        "  python run.py  (from the project root)\n"
+    )
+
 import sys
 from pathlib import Path
 
