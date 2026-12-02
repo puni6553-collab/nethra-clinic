@@ -7,7 +7,8 @@ from the clinic documents with sources, "I don't know", speciality routing and
 hybrid search — and, in the later iterations, **doctor-leave rebooking**, an
 **evaluation harness with LLM judges** (iteration 5), and **MCP servers, a
 partner lab and skills** (iteration 6). Built with FastAPI + SQLModel
-(Python) and React + Vite.
+(Python) and React + Vite + react-router — one process serves both the API
+and the website.
 
 NetraCare is fictional and all data is synthetic — nothing here is real
 patient information.
@@ -31,9 +32,17 @@ cd backend
 ..\venv\Scripts\python build_index.py
 ```
 
-**Two terminals.** Backend on `:8000`, frontend dev server on `:5173`.
+**Build the UI once** (and again after any change under `frontend\src` —
+FastAPI serves the compiled app from `frontend/dist`, not the sources):
 
-**Terminal 1 — the API:**
+```powershell
+cd frontend
+npm run build
+```
+
+**One portal.** Backend and frontend run as **one process on one port** —
+the API also serves the website, so <http://127.0.0.1:8000> is the whole
+site (pages, booking, chat; the API docs are at `/docs`):
 
 ```powershell
 cd "C:\Users\admin\Downloads\eye clinic\backend"
@@ -46,7 +55,10 @@ An Application Control policy has blocked this file"). Plain uvicorn works
 fine. `python run.py` from the project root is the same thing —
 `uvicorn app.main:app` with `backend\` already on the path.)
 
-**Terminal 2 — the web UI:**
+Then open <http://127.0.0.1:8000>. On first run it creates
+`backend/netracare.db` and loads the data pack.
+
+**Optional — hot-reload dev server** (day-to-day frontend work, no rebuild):
 
 ```powershell
 cd "C:\Users\admin\Downloads\eye clinic\frontend"
@@ -54,23 +66,9 @@ npm install     # first time only
 npm run dev
 ```
 
-Then open <http://127.0.0.1:5173> — Vite proxies `/api` to the backend on
+Open <http://127.0.0.1:5173> — Vite proxies `/api` to the backend on
 `http://127.0.0.1:8000` (`frontend\vite.config.js`), so both talk to the
-same API. The API's own docs are at <http://127.0.0.1:8000/docs>.
-
-On first run it creates `backend/netracare.db` and loads the data pack.
-
-> **Serving the UI from FastAPI instead.** `http://127.0.0.1:8000` serves
-> the compiled React app from `frontend/dist`. After any change under
-> `frontend\src`, rebuild it:
->
-> ```powershell
-> cd frontend
-> npm run build
-> ```
->
-> `npm run dev` (port 5173) is the day-to-day workflow — hot reload, no
-> rebuild needed.
+same API. Rebuild before checking anything on `:8000`.
 
 > **Where the data comes from:** the loader reads the instructor's pack from
 > `C:\Users\admin\Downloads\weekly_schedule.csv` (which is a SQLite file with a
@@ -100,6 +98,31 @@ request.
 
 ---
 
+## The website
+
+One portal: FastAPI serves the built React app, and **react-router** owns the
+URLs. The catch-all route at the bottom of `backend/app/main.py` hands any
+path the API does not know back to `index.html`, so deep links like
+`/about` survive a refresh (unknown `/api/...` paths still 404 normally).
+
+| URL | Page |
+|---|---|
+| `/` | Landing — hero, "Why NetraCare", doctors, how it works, hours, map, testimonials, CTA |
+| `/login` | Password-less sign in (patient / staff / doctor tabs) |
+| `/about` | Clinic story, doctor cards, opening hours, location |
+| `/app` | Signed-in dashboard + role home (patient / staff / doctor) |
+| `/app/about` | About inside the app shell (sidebar navigation) |
+| anything else | 404 page with a way back |
+
+Shared chrome: `Header` + `Footer` wrap every public page; the signed-in app
+uses the `Sidebar` plus a slim breadcrumb top bar. Each route sets its own
+`document.title`. The visual system — colours, radius, shadow, Inter type —
+lives as tokens at the top of `frontend/src/styles.css`; the site ships
+dark-only. Static assets (favicon, Open Graph image, hero/map SVGs, avatar
+placeholders) are in `frontend/public/`.
+
+---
+
 ## What's in here
 
 ```
@@ -125,7 +148,8 @@ backend/
     lab.py              # iteration 6: partner-lab MCP client (CityCare, :8002)
     observability.py    # iteration 5: Opik tracing (never fatal)
     schemas.py          # Pydantic request/response shapes
-    main.py             # app wiring, startup, error shaping
+    main.py             # app wiring, startup, error shaping, SPA fallback
+                        # (any unknown GET -> frontend/dist/index.html)
     routers/
       auth.py           # /api/login, /api/register, /api/doctors, /api/patients
       appointments.py   # /api/slots, /api/appointments (+ cancel, complete)
@@ -153,11 +177,15 @@ iteration3/data-pack-03/  # clinic documents + questions.csv + routing_samples.c
 Iteration5/Iteration5/data-pack-05/  # eval golden sets + judge calibration
 Iteration6/Iteration6/               # pack 6: skill triggers, lab questions, MCP scenarios
 frontend/
+  public/            # favicon.svg, og-image.png, hero/map SVGs, doctor avatars
   src/
     api.js              # one place that talks to the backend
-    App.jsx             # session + role routing
-    components/         # ChatPanel (patient chat), SearchDebug (staff)
-    screens/            # Login, PatientHome, StaffHome, DoctorHome, BookingForm, ...
+    App.jsx             # react-router routes, session restore, role guards
+    components/         # Header, Footer, Sidebar (site chrome), ChatPanel,
+                        # SearchDebug, Logo, Charts, ReviewsModal, StarRating
+    screens/            # Landing, Login, About, NotFound, Dashboard,
+                        # PatientHome, StaffHome, DoctorHome, BookingForm, ...
+  index.html         # meta description, Open Graph, Inter font, favicon
 ```
 
 ---
