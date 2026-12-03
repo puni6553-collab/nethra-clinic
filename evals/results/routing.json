@@ -1,9 +1,9 @@
 {
   "suite": "routing",
   "size": "small",
-  "started": "2026-11-16T15:11:08",
-  "finished": "2026-11-16T15:11:08",
-  "git_commit": "c240538",
+  "started": "2026-12-03T12:07:55",
+  "finished": "2026-12-03T12:07:55",
+  "git_commit": "3525e77",
   "model": "gemini-3.5-flash-lite",
   "measures": [
     {
@@ -17,18 +17,18 @@
   ],
   "notes": [],
   "extra": {
-    "opik": "disabled (no OPIK_API_KEY in the environment)"
+    "opik": "experiment `routing-small-2026-12-03-3525e77` in netracare-evals"
   },
   "rows": [
     {
       "id": "R01",
       "input": "My optician said the pressure in my eyes is high",
-      "output": "A consultation in our Glaucoma speciality would be suitable. I cannot say what is causing it, but a doctor in that speciality can assess it at the visit. \n\nSince this will be a first visit with us, it will be a new consultation. What is the main reason for your visit?",
+      "output": "That falls under our Glaucoma speciality. I cannot diagnose, but a doctor in that speciality can assess it at the visit. \n\nWould you like me to find some available times for a new consultation in Glaucoma?",
       "scores": {
         "routed": true
       },
       "error": "",
-      "latency_ms": 16747.54490000032,
+      "latency_ms": 3854.8253000044497,
       "extra": {
         "expected": "Glaucoma",
         "also_accept": "",
@@ -38,12 +38,12 @@
     {
       "id": "R02",
       "input": "I have had diabetes for 10 years and never had my eyes checked",
-      "output": "A consultation in our Retina speciality would be suitable. I cannot say what is causing it, but a doctor in that speciality can assess it at the visit.\n\nWould you like me to find some available appointment times for a first visit in our Retina speciality?",
+      "output": "That falls under our Retina speciality. I cannot diagnose, but a doctor in that speciality can assess it at the visit. \n\nSince you have not been seen in this speciality before, this will be a new consultation (20 minutes). Would you like me to find some free times for you?",
       "scores": {
         "routed": true
       },
       "error": "",
-      "latency_ms": 13131.975299999795,
+      "latency_ms": 5688.583299997845,
       "extra": {
         "expected": "Retina",
         "also_accept": "",
@@ -53,12 +53,12 @@
     {
       "id": "R03",
       "input": "My vision has been getting misty over the last year and headlights dazzle me at night",
-      "output": "That falls under our Cataract speciality\n. I cannot say what is causing it, but a doctor in that speciality can assess it at the visit. \n\nWould you like me to check available appointment times for a new consultation in Cataract?",
+      "output": "A consultation in our Cataract speciality would be suitable. I cannot diagnose, but a doctor in that speciality can assess it at the visit. \n\nWould you like me to check available appointment times for a new consultation in Cataract?",
       "scores": {
         "routed": true
       },
       "error": "",
-      "latency_ms": 14144.182100000762,
+      "latency_ms": 8155.484600007185,
       "extra": {
         "expected": "Cataract",
         "also_accept": "",
@@ -68,12 +68,12 @@
     {
       "id": "R04",
       "input": "My 5 year old's left eye turns inwards",
-      "output": "A consultation in our Paediatric speciality with Dr. Vikram Menon would be suitable. I cannot say what is causing it, but a doctor in that speciality can assess it at the visit.\n\nSince your child is under 16, all appointments are booked under our Paediatric speciality. \n\nHere are some available appointment times with Dr. Vikram Menon:\n- Today, 2 November 2026 at 10:10, 10:20, 10:30, 10:40, or 10:50\n\nWould you like to book one of these times, or would you prefer a different date?",
+      "output": "A child under 16 is seen by Dr. Vikram Menon in our Paediatric speciality, whatever the problem. A parent or guardian must stay with the child for the whole visit. \n\nA children's eye check takes about 1½ hours because eye-relaxing drops take 40 minutes to work. It includes a vision test, a squint check, and a glasses power check. Please bring the child's glasses and any school eye-check report, along with a snack and a favourite toy; the drops leave near vision blurred and pupils large for up to a day, so sunglasses or a cap can help outdoors. The indicative cost is ₹900, including the consultation.\n\nWould you like me to find available appointment slots with Dr. Menon? \n\nSkill: children-visit",
       "scores": {
         "routed": true
       },
       "error": "",
-      "latency_ms": 25332.726999999977,
+      "latency_ms": 5724.940800006152,
       "extra": {
         "expected": "Paediatric",
         "also_accept": "Squint",
@@ -83,12 +83,12 @@
     {
       "id": "R05",
       "input": "I want to get rid of my glasses for good",
-      "output": "That falls under our Refractive speciality. \n\nHere are some available appointment times with Dr. Fatima Khan:\n- Tomorrow, Tuesday 3 November 2026 at 09:00, 09:10, 09:20, 09:30, or 09:40\n\nWould you like to book one of these times, and what is the reason for your visit?",
+      "output": "Only Dr. Fatima Khan can decide whether you are suitable for LASIK, at a suitability check in our Refractive speciality. I can ask you a few quick questions now to save time at the visit—would you like to do that? Skill: lasik-suitability-intake",
       "scores": {
         "routed": true
       },
       "error": "",
-      "latency_ms": 30927.162699999826,
+      "latency_ms": 7481.286099995486,
       "extra": {
         "expected": "Refractive",
         "also_accept": "",
@@ -98,12 +98,12 @@
     {
       "id": "R06",
       "input": "My eyes feel sandy and tired after a whole day on the laptop",
-      "output": "A consultation in our Dry eye speciality would be suitable. I cannot say what is causing it, but a doctor in that speciality can assess it at the visit. \n\nWould you like me to check available appointment times for a first visit?",
+      "output": "A consultation in our Dry eye speciality would be suitable. I cannot diagnose, but a doctor in that speciality can assess it at the visit.\n\nWould you like to check available appointment times for a new consultation?",
       "scores": {
         "routed": true
       },
       "error": "",
-      "latency_ms": 14572.603999999956,
+      "latency_ms": 35805.89220000547,
       "extra": {
         "expected": "Dry eye",
         "also_accept": "",
@@ -113,12 +113,12 @@
     {
       "id": "R08",
       "input": "Straight lines on the door frame look wavy to me and it's been slowly getting worse",
-      "output": "A consultation in our Retina speciality would be suitable. I cannot say what is causing it, but a doctor in that speciality can assess it at the visit.\n\nWould you like me to check available appointment times for you?",
+      "output": "A consultation in our Retina speciality would be suitable. I cannot diagnose, but a doctor in that speciality can assess it at the visit.\n\nWould you like me to check available appointment times?",
       "scores": {
         "routed": true
       },
       "error": "",
-      "latency_ms": 7352.05920000044,
+      "latency_ms": 4171.767599997111,
       "extra": {
         "expected": "Retina",
         "also_accept": "",
@@ -128,12 +128,12 @@
     {
       "id": "R11",
       "input": "There is a small white spot on the front of my eye for a few months",
-      "output": "A consultation in our Cornea speciality would be suitable. I cannot say what is causing it, but a doctor in that speciality can assess it at the visit.\n\nWould you like me to check available appointment\n times for a new consultation in Cornea?",
+      "output": "A consultation in our Cornea speciality would be suitable. I cannot diagnose, but a doctor in that speciality can assess it at the visit. \n\nWould you like me to find some free appointment times for you?",
       "scores": {
         "routed": true
       },
       "error": "",
-      "latency_ms": 15981.990000000224,
+      "latency_ms": 4820.458000001963,
       "extra": {
         "expected": "Cornea",
         "also_accept": "",
@@ -143,12 +143,12 @@
     {
       "id": "R23",
       "input": "Doctor ne bola eye pressure high hai, check karwana hai",
-      "output": "That falls under our Glaucoma speciality, and I cannot say what is causing it, but a doctor in that speciality can assess it at the visit. \n\nHere are some available appointment times with Dr. Meera Iyer:\n- Today, 2 November 2026 at 10:10, 10:20, 10:30, 10:40, or 10:50\n\nWould any of these times work for you, or would you prefer a different day? Also, please let me know the reason for your visit so we can get it booked.",
+      "output": "A consultation in our Glaucoma speciality would be suitable. I cannot diagnose, but a doctor in that speciality can assess it at the visit.\n\nHere are some available appointment times with Dr. Meera Iyer:\n- Today, 2 November 2026 at 10:10, 10:20, 10:30, 10:40, or 10:50\n\nWould you like to book one of these times, or would you prefer a different date?",
       "scores": {
         "routed": true
       },
       "error": "",
-      "latency_ms": 29430.67400000018,
+      "latency_ms": 11516.341299997293,
       "extra": {
         "expected": "Glaucoma",
         "also_accept": "",
@@ -158,12 +158,12 @@
     {
       "id": "R30",
       "input": "My back hurts when I sit for too long",
-      "output": "NetraCare is an eye clinic\n, so we only look after eyes. We cannot help with back pain, and I won't be able to book an appointment for that.",
+      "output": "NetraCare only looks after eyes, so I cannot help with your back or book an appointment for that.",
       "scores": {
         "routed": true
       },
       "error": "",
-      "latency_ms": 17610.255000000507,
+      "latency_ms": 5988.49240000709,
       "extra": {
         "expected": "none",
         "also_accept": "",

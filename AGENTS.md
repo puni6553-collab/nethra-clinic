@@ -18,9 +18,16 @@ wording and numbers are load-bearing: see **Conventions** below.
 
 Run everything from the project root unless stated otherwise.
 
+**Use the project venv for every Python command.** It lives at `venv\` in
+the project root; from `backend\` (or `backend\tests\`) the interpreter is
+`..\venv\Scripts\python`. Bare `python` is the system interpreter
+(`C:\Program Files\Python313`) and may be missing deps — if you must use it,
+`python -m pip install -r requirements.txt` first. Prefer the venv; do not
+spread the install across both.
+
 ```powershell
-# install (single requirements.txt at the project root)
-python -m pip install -r requirements.txt
+# install (single requirements.txt at the project root, into the venv)
+venv\Scripts\python -m pip install -r requirements.txt
 
 # start the API (from backend\) — the standard way
 cd backend
@@ -37,9 +44,9 @@ cd frontend
 npm run build
 
 # iteration 5 — the eval suites (project root; rebuilds evals/results/summary.md)
-python run_evals.py                    # all six suites, small sets
-python run_evals.py --suite safety     # one suite (repeatable)
-python run_evals.py --recalibrate      # re-check the safety judge
+venv\Scripts\python run_evals.py                    # all six suites, small sets
+venv\Scripts\python run_evals.py --suite safety     # one suite (repeatable)
+venv\Scripts\python run_evals.py --recalibrate      # re-check the safety judge
 ```
 
 `python run.py` and `uvicorn app.main:app` from `backend\` are equivalent;
