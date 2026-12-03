@@ -1,0 +1,12 @@
+# Vercel configuration — tells Vercel where the FastAPI app lives and how
+# to build the site. Local dev (start.ps1 / run.py) never reads this file.
+
+[tool.vercel]
+# Vercel's auto-detection only searches the repo root and src/ app/ api/;
+# the app actually lives at backend/app/main.py, so point at it explicitly.
+entrypoint = "backend.app.main:app"
+
+[tool.vercel.scripts]
+# Build the React UI (FastAPI serves frontend/dist) and the chat index.
+# Index build is non-fatal: a Gemini quota blip must not fail the deploy.
+build = "npm --prefix frontend ci && npm --prefix frontend run build && (python backend/build_index.py || echo chat-index-skipped)"
