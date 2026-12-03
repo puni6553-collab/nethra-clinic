@@ -1,7 +1,0 @@
-{
-  "functions": {
-    "backend/app/main.py": {
-      "excludeFiles": "{frontend/node_modules/**,backend/tests/**,evals/**,Iteration*/**,**/__pycache__/**,venv/**}"
-    }
-  }
-}
