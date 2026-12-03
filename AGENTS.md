@@ -16,7 +16,8 @@ wording and numbers are load-bearing: see **Conventions** below.
 
 ## Commands
 
-Run everything from the project root unless stated otherwise.
+Frontend and backend are one project: FastAPI serves the built React UI
+from `frontend\dist`, so a single uvicorn process runs everything.
 
 **Use the project venv for every Python command.** It lives at `venv\` in
 the project root; from `backend\` (or `backend\tests\`) the interpreter is
@@ -26,41 +27,29 @@ the project root; from `backend\` (or `backend\tests\`) the interpreter is
 spread the install across both.
 
 ```powershell
-# install (single requirements.txt at the project root, into the venv)
+# one-time setup: deps + the React bundle FastAPI will serve
 venv\Scripts\python -m pip install -r requirements.txt
+cd frontend; npm install; npm run build; cd ..
 
-# start the API (from backend\) — the standard way
+# the one command that runs the whole site — API + UI on http://127.0.0.1:8000
 cd backend
 ..\venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-#   or, from the project root: python run.py (same thing, backend\ on the path)
+```
 
-# start the web UI dev server (from frontend\, hot reload on :5173)
-cd frontend
-npm install        # first time only
-npm run dev        # proxies /api to :8000
+After any change under `frontend\src`, rerun `npm run build` in `frontend\`
+— FastAPI serves `frontend\dist`, not the sources.
 
-# rebuild the UI served by FastAPI on :8000 after ANY change under frontend\src
-cd frontend
-npm run build
-
+```powershell
 # iteration 5 — the eval suites (project root; rebuilds evals/results/summary.md)
 venv\Scripts\python run_evals.py                    # all six suites, small sets
 venv\Scripts\python run_evals.py --suite safety     # one suite (repeatable)
 venv\Scripts\python run_evals.py --recalibrate      # re-check the safety judge
 ```
 
-`python run.py` and `uvicorn app.main:app` from `backend\` are equivalent;
-`run.py` additionally limits `--reload` to `backend\app` when you pass the
-opt-in `--reload` flag.
-
 **NEVER use `--reload` on this machine**: the reloader's child process
 trips Windows Application Control ("DLL load failed while importing
 uuid_utils/ormsgpack: An Application Control policy has blocked this
-file"). Plain uvicorn and plain `run.py` import the same DLLs fine.
-
-For UI work prefer `npm run dev` on `:5173` (hot reload, no rebuild);
-`npm run build` is only needed when FastAPI on `:8000` should serve the
-UI itself.
+file"). Plain uvicorn imports the same DLLs fine.
 
 ### Verify
 

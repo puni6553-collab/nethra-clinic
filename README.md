@@ -40,43 +40,23 @@ cd frontend
 npm run build
 ```
 
-**One portal.** Backend and frontend run as **one process on one port** —
-the API also serves the website, so <http://127.0.0.1:8000> is the whole
-site (pages, booking, chat; the API docs are at `/docs`). From the project
-root the easiest way is the launcher:
+**One portal.** Backend and frontend are one project: one process on one
+port — the API also serves the website, so <http://127.0.0.1:8000> is the
+whole site (pages, booking, chat; the API docs are at `/docs`). The single
+command that runs everything, from `backend\`:
 
 ```powershell
-.\start.ps1            # start (or reports it is already running)
-.\start.ps1 -Restart   # stop whatever holds :8000, then start fresh
-```
-
-Or start it by hand from `backend\`:
-
-```powershell
-cd "C:\Users\admin\Downloads\eye clinic\backend"
+cd backend
 ..\venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 (Never add `--reload` on this machine: Application Control blocks the
 venv's extension DLLs in the reloader's child process ("DLL load failed …
 An Application Control policy has blocked this file"). Plain uvicorn works
-fine. `python run.py` from the project root is the same thing —
-`uvicorn app.main:app` with `backend\` already on the path.)
+fine.)
 
 Then open <http://127.0.0.1:8000>. On first run it creates
 `backend/netracare.db` and loads the data pack.
-
-**Optional — hot-reload dev server** (day-to-day frontend work, no rebuild):
-
-```powershell
-cd "C:\Users\admin\Downloads\eye clinic\frontend"
-npm install     # first time only
-npm run dev
-```
-
-Open <http://127.0.0.1:5173> — Vite proxies `/api` to the backend on
-`http://127.0.0.1:8000` (`frontend\vite.config.js`), so both talk to the
-same API. Rebuild before checking anything on `:8000`.
 
 > **Where the data comes from:** the loader reads the instructor's pack from
 > `C:\Users\admin\Downloads\weekly_schedule.csv` (which is a SQLite file with a
