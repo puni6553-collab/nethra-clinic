@@ -9,4 +9,6 @@ entrypoint = "backend.app.main:app"
 [tool.vercel.scripts]
 # Build the React UI (FastAPI serves frontend/dist) and the chat index.
 # Index build is non-fatal: a Gemini quota blip must not fail the deploy.
-build = "npm --prefix frontend ci && npm --prefix frontend run build && (python backend/build_index.py || echo chat-index-skipped)"
+# --include=dev: vite is a devDependency and Vercel's build env runs with
+# NODE_ENV=production, which would omit it ("vite: command not found").
+build = "npm --prefix frontend ci --include=dev && npm --prefix frontend run build && (python backend/build_index.py || echo chat-index-skipped)"
