@@ -213,7 +213,7 @@ def current_identity(
     if identity is None:
         raise HTTPException(401, detail={
             "code": "BAD_TOKEN",
-            "message": "Your session has expired. Please log in again.",
+            "message": "Please log in again.",
         })
     # Touch db so the dependency signature is honest about needing a session.
     _ = db
