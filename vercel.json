@@ -1,7 +1,21 @@
 {
-  "functions": {
-    "backend/app/main.py": {
-      "excludeFiles": "{frontend/node_modules/**,backend/tests/**,evals/**,Iteration*/**,**/__pycache__/**,venv/**}"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "app": {
+      "root": ".",
+      "framework": "fastapi"
+    },
+    "frontend": {
+      "root": "frontend",
+      "framework": "vite"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ]
 }
