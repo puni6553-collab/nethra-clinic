@@ -4,10 +4,6 @@
     "app": {
       "root": ".",
       "framework": "fastapi"
-    },
-    "frontend": {
-      "root": "frontend",
-      "framework": "vite"
     }
   },
   "rewrites": [
