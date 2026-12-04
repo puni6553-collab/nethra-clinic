@@ -64,30 +64,40 @@ _SECRET: bytes | None = None  # computed once per process
 
 
 def _session_secret() -> bytes:
-    """The signing key: NETRACARE_SECRET if set, else derived from the LLM key.
+    """The signing key: NETRACARE_SECRET if set, else a stable derived key.
 
     Deriving from GEMINI_API_KEY (already present in .env locally and in the
     Vercel env vars) means no new configuration on either side, yet the key
-    is still a secret an attacker does not have.
+    is still a secret an attacker does not have. When neither is configured
+    — a fresh Vercel project before its env vars are set — the project id
+    keeps the secret *stable across instances*, so logins survive cold
+    starts even then; only a completely local run with no key at all falls
+    back to a per-process secret.
     """
     global _SECRET
     if _SECRET is None:
         explicit = (os.environ.get("NETRACARE_SECRET") or "").strip()
         if explicit:
             _SECRET = explicit.encode()
-        else:
-            llm_key = (config.GEMINI_API_KEY or "").strip()
-            if llm_key:
-                _SECRET = hashlib.sha256(
-                    b"netracare.session.v1|" + llm_key.encode()
-                ).digest()
-            else:
-                # No key at all: sign with a per-process secret. The app is
-                # unusable without the LLM key anyway; this keeps login
-                # working for the non-LLM screens instead of failing hard.
-                _SECRET = hashlib.sha256(
-                    b"netracare.session.dev|" + secrets.token_hex(16).encode()
-                ).digest()
+            return _SECRET
+        llm_key = (config.GEMINI_API_KEY or "").strip()
+        if llm_key:
+            _SECRET = hashlib.sha256(
+                b"netracare.session.v1|" + llm_key.encode()
+            ).digest()
+            return _SECRET
+        project = (os.environ.get("VERCEL_PROJECT_ID") or "").strip()
+        if project:
+            _SECRET = hashlib.sha256(
+                b"netracare.session.vercel|" + project.encode()
+            ).digest()
+            return _SECRET
+        # No key at all: sign with a per-process secret. The app is
+        # unusable without the LLM key anyway; this keeps login
+        # working for the non-LLM screens instead of failing hard.
+        _SECRET = hashlib.sha256(
+            b"netracare.session.dev|" + secrets.token_hex(16).encode()
+        ).digest()
     return _SECRET
 
 
