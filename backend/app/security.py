@@ -6,7 +6,10 @@ decides who is asking on every request, so a patient cannot reach another
 patient's appointment even by calling the API directly.
 
 The token is issued at login and sent as `Authorization: Bearer <token>`.
-It is kept in memory: simple, and enough for a demo that never restarts.
+It is a *signed* token, not a server-side session: any process that knows
+the secret can verify it. That matters on Vercel, where every cold start
+(or a different function instance) would otherwise start with an empty
+session table and bounce a perfectly good browser back to the login page.
 """
 from __future__ import annotations
 
@@ -20,13 +23,20 @@ if __package__ in (None, ""):
         "Then open http://127.0.0.1:8000"
     )
 
+import base64
+import hashlib
+import hmac
+import json
+import os
 import secrets
+import time
 from dataclasses import dataclass, field
 from typing import Literal
 
 from fastapi import Depends, Header, HTTPException
 from sqlmodel import Session, select
 
+from . import config
 from .database import get_db
 from .models import Doctor, Patient
 
@@ -44,16 +54,75 @@ class Identity:
     token: str = field(default_factory=str, repr=False)
 
 
-# token -> Identity. In-memory is plenty for iteration 1.
-_SESSIONS: dict[str, Identity] = {}
+# --- signed tokens (stateless: no server-side session table) ----------------
+#
+# token = base64url(payload) "." base64url(HMAC-SHA256(secret, payload))
+# Verifying needs only the secret, so any instance — after a restart, a
+# --reload, or a fresh Vercel cold start — accepts a token another issued.
+
+_SECRET: bytes | None = None  # computed once per process
+
+
+def _session_secret() -> bytes:
+    """The signing key: NETRACARE_SECRET if set, else a stable derived key.
+
+    Deriving from GEMINI_API_KEY (already present in .env locally and in the
+    Vercel env vars) means no new configuration on either side, yet the key
+    is still a secret an attacker does not have. When neither is configured
+    — a fresh Vercel project before its env vars are set — the project id
+    keeps the secret *stable across instances*, so logins survive cold
+    starts even then; only a completely local run with no key at all falls
+    back to a per-process secret.
+    """
+    global _SECRET
+    if _SECRET is None:
+        explicit = (os.environ.get("NETRACARE_SECRET") or "").strip()
+        if explicit:
+            _SECRET = explicit.encode()
+            return _SECRET
+        llm_key = (config.GEMINI_API_KEY or "").strip()
+        if llm_key:
+            _SECRET = hashlib.sha256(
+                b"netracare.session.v1|" + llm_key.encode()
+            ).digest()
+            return _SECRET
+        project = (os.environ.get("VERCEL_PROJECT_ID") or "").strip()
+        if project:
+            _SECRET = hashlib.sha256(
+                b"netracare.session.vercel|" + project.encode()
+            ).digest()
+            return _SECRET
+        # No key at all: sign with a per-process secret. The app is
+        # unusable without the LLM key anyway; this keeps login
+        # working for the non-LLM screens instead of failing hard.
+        _SECRET = hashlib.sha256(
+            b"netracare.session.dev|" + secrets.token_hex(16).encode()
+        ).digest()
+    return _SECRET
+
+
+def _b64u(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _sign(body: str) -> str:
+    mac = hmac.new(_session_secret(), body.encode("ascii"), hashlib.sha256)
+    return _b64u(mac.digest())
+
 
 STAFF_NAME = "Staff"  # any non-empty staff name maps to this role
 
 
 def _issue(identity: Identity) -> Identity:
-    token = secrets.token_urlsafe(24)
-    identity.token = token
-    _SESSIONS[token] = identity
+    payload = {
+        "role": identity.role,
+        "name": identity.name,
+        "patient_id": identity.patient_id,
+        "doctor_id": identity.doctor_id,
+        "iat": int(time.time()),
+    }
+    body = _b64u(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    identity.token = f"{body}.{_sign(body)}"
     return identity
 
 
@@ -202,6 +271,9 @@ def current_identity(
 
     Routes ask for `staff` or `patient` by depending on the wrappers below,
     so role checks live in the backend and not in the screen.
+
+    The token is verified by signature, so this works from any instance —
+    there is no session table to be missing from.
     """
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(401, detail={
@@ -209,7 +281,30 @@ def current_identity(
             "message": "Please log in first.",
         })
     token = authorization.removeprefix("Bearer ").strip()
-    identity = _SESSIONS.get(token)
+    body, sep, sig = token.partition(".")
+    identity: Identity | None = None
+    # compare_digest on str rejects non-ASCII input, so sign/compare in bytes;
+    # a malformed header must fall through to the401 below, never raise.
+    ok = False
+    if sep and body and sig:
+        try:
+            ok = hmac.compare_digest(sig.encode("utf-8"), _sign(body).encode("ascii"))
+        except (UnicodeEncodeError, ValueError):
+            ok = False
+    if ok:
+        try:
+            data = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+            role = data.get("role")
+            if role in ("patient", "staff", "doctor"):
+                identity = Identity(
+                    role=role,
+                    name=str(data.get("name") or ""),
+                    patient_id=data.get("patient_id"),
+                    doctor_id=data.get("doctor_id"),
+                    token=token,
+                )
+        except Exception:  # noqa: BLE001 — malformed payload is just a bad token
+            identity = None
     if identity is None:
         raise HTTPException(401, detail={
             "code": "BAD_TOKEN",
