@@ -47,4 +47,6 @@ entrypoint = "backend.app.main:app"
 # NODE_ENV=production, which would omit it ("vite: command not found").
 # node_modules is deleted after the bundle so it never ships in the
 # function archive (~40 MB of devDependencies vite already consumed).
-build = "npm --prefix frontend ci --include=dev && npm --prefix frontend run build && rm -rf frontend/node_modules && (python backend/build_index.py || echo chat-index-skipped)"
+# timeout 90s: build_index must never hang the deploy (Gemini embed with
+# no response). Exit 124 from timeout still hits || echo and ships the site.
+build = "npm --prefix frontend ci --include=dev && npm --prefix frontend run build && rm -rf frontend/node_modules && (timeout 90s python backend/build_index.py || echo chat-index-skipped)"
