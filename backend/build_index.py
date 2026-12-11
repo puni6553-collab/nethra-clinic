@@ -28,8 +28,8 @@ from app import config, rag  # noqa: E402
 
 
 def main() -> int:
-    # flush=True: Vercel's non-TTY stdout is block-buffered, so without this
-    # the deploy log shows nothing between "vite built" and the process end.
+    # flush=True: build logs are non-TTY and block-buffered, so without this
+    # the log shows nothing between the start and the process end.
     if not os.path.isdir(config.DOCS_DIR):
         print(f"Documents not found: {config.DOCS_DIR}", flush=True)
         return 1

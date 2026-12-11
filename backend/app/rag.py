@@ -115,8 +115,8 @@ def _embeddings():
 
     if not config.GEMINI_API_KEY:
         raise LlmUnavailable("GEMINI_API_KEY is not set")
-    # Per-request timeout: without it a stalled Gemini call hangs forever
-    # (build_index.py on Vercel had no upper bound and burned the 45-min cap).
+    # Per-request timeout: without it a stalled Gemini call hangs forever,
+    # and an index build with no upper bound can run for tens of minutes.
     return GoogleGenerativeAIEmbeddings(
         model=config.EMBEDDING_MODEL,
         google_api_key=config.GEMINI_API_KEY,
@@ -161,17 +161,7 @@ def _ensure_state() -> dict[str, Any]:
     from langchain_classic.retrievers import EnsembleRetriever
     from langchain_community.retrievers.bm25 import BM25Retriever
 
-    # Vercel runtime: the baked index sits on a read-only FS; copy to /tmp
-    # once. (Build-time writes go straight to config.CHROMA_BAKED.)
-    if getattr(config, "_ON_VERCEL", False):
-        import shutil
-
-        target = os.path.join("/tmp", ".chroma")
-        if not os.path.isdir(target) and os.path.isdir(config.CHROMA_BAKED):
-            shutil.copytree(config.CHROMA_BAKED, target)
-        read_dir = target
-    else:
-        read_dir = config.CHROMA_DIR
+    read_dir = config.CHROMA_DIR
 
     if not os.path.isdir(read_dir):
         raise LlmUnavailable("index not built — run build_index.py first")

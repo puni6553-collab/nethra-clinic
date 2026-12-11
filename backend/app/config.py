@@ -31,16 +31,10 @@ load_dotenv(os.path.join(_ROOT, ".env"))
 # --- Paths -----------------------------------------------------------------
 BASE_DIR = _ROOT  # backend/
 DATA_DIR = os.path.join(BASE_DIR, "data")
-# Vercel's function filesystem is read-only outside /tmp — a SQLite file
-# under backend/ cannot be created there and lifespan dies before the first
-# request. Local dev and the test suites keep the usual backend/ path.
-_ON_VERCEL = bool(os.environ.get("VERCEL"))
 # Tests that need their own database (a frozen clock, a wiped-and-rebuilt
 # table) point NETRACARE_DB somewhere else before importing this module.
 if os.environ.get("NETRACARE_DB"):
     DB_PATH = os.environ["NETRACARE_DB"]
-elif _ON_VERCEL:
-    DB_PATH = os.path.join("/tmp", "netracare.db")
 else:
     DB_PATH = os.path.join(BASE_DIR, "netracare.db")
 
@@ -61,13 +55,10 @@ PACK2_DIR = os.path.join(_PROJECT, "iteration2", "data-pack-02")
 # Data pack 3 (iteration 3): clinic documents under iteration3/data-pack-03/.
 PACK3_DIR = os.path.join(_PROJECT, "iteration3", "data-pack-03")
 DOCS_DIR = os.path.join(PACK3_DIR, "documents")
-# Chroma persistence folder — rebuilt by build_index.py, never per request.
-# On Vercel the bundle is read-only, so runtime reads copy the baked index
-# to /tmp first (see rag._ensure_state). The BUILD always writes here
-# (backend/.chroma) so the index ships inside the function bundle — even
-# though VERCEL=1 is set during `vercel build` too.
+# Chroma persistence folder — written once by build_index.py, never per
+# request. It ships with the deploy, so runtime reads open it in place.
 CHROMA_BAKED = os.path.join(_ROOT, ".chroma")
-CHROMA_DIR = CHROMA_BAKED  # build_index.py target; runtime may redirect
+CHROMA_DIR = CHROMA_BAKED  # build_index.py target
 
 # --- Clock -----------------------------------------------------------------
 # Real clock by default, per the brief ("pick dates in the next few weeks").

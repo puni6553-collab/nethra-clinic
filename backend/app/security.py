@@ -7,9 +7,9 @@ patient's appointment even by calling the API directly.
 
 The token is issued at login and sent as `Authorization: Bearer <token>`.
 It is a *signed* token, not a server-side session: any process that knows
-the secret can verify it. That matters on Vercel, where every cold start
-(or a different function instance) would otherwise start with an empty
-session table and bounce a perfectly good browser back to the login page.
+the secret can verify it. That matters on a fresh instance — after a
+restart or a scale-out — which would otherwise start with an empty session
+table and bounce a perfectly good browser back to the login page.
 """
 from __future__ import annotations
 
@@ -57,8 +57,8 @@ class Identity:
 # --- signed tokens (stateless: no server-side session table) ----------------
 #
 # token = base64url(payload) "." base64url(HMAC-SHA256(secret, payload))
-# Verifying needs only the secret, so any instance — after a restart, a
-# --reload, or a fresh Vercel cold start — accepts a token another issued.
+# Verifying needs only the secret, so any instance — after a restart or a
+# --reload — accepts a token another issued.
 
 _SECRET: bytes | None = None  # computed once per process
 
@@ -67,12 +67,11 @@ def _session_secret() -> bytes:
     """The signing key: NETRACARE_SECRET if set, else a stable derived key.
 
     Deriving from GEMINI_API_KEY (already present in .env locally and in the
-    Vercel env vars) means no new configuration on either side, yet the key
-    is still a secret an attacker does not have. When neither is configured
-    — a fresh Vercel project before its env vars are set — the project id
-    keeps the secret *stable across instances*, so logins survive cold
-    starts even then; only a completely local run with no key at all falls
-    back to a per-process secret.
+    deployed environment) means no new configuration on either side, yet the
+    key is still a secret an attacker does not have. With no key at all the
+    app falls back to a per-process secret — it is unusable without the LLM
+    key anyway, and this keeps login working for the non-LLM screens instead
+    of failing hard.
     """
     global _SECRET
     if _SECRET is None:
@@ -84,12 +83,6 @@ def _session_secret() -> bytes:
         if llm_key:
             _SECRET = hashlib.sha256(
                 b"netracare.session.v1|" + llm_key.encode()
-            ).digest()
-            return _SECRET
-        project = (os.environ.get("VERCEL_PROJECT_ID") or "").strip()
-        if project:
-            _SECRET = hashlib.sha256(
-                b"netracare.session.vercel|" + project.encode()
             ).digest()
             return _SECRET
         # No key at all: sign with a per-process secret. The app is
