@@ -115,9 +115,12 @@ def _embeddings():
 
     if not config.GEMINI_API_KEY:
         raise LlmUnavailable("GEMINI_API_KEY is not set")
+    # Per-request timeout: without it a stalled Gemini call hangs forever
+    # (build_index.py on Vercel had no upper bound and burned the 45-min cap).
     return GoogleGenerativeAIEmbeddings(
         model=config.EMBEDDING_MODEL,
         google_api_key=config.GEMINI_API_KEY,
+        request_options={"timeout": config.LLM_TIMEOUT_SECONDS},
     )
 
 
