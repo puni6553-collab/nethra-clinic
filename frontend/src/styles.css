@@ -43,12 +43,18 @@
 
 * { box-sizing: border-box; }
 
+/* Mobile text: never let the browser zoom text out, and never let media
+   overflow its container. */
+html { -webkit-text-size-adjust: 100%; }
+img, video { max-width: 100%; height: auto; }
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font: 400 16px/1.55 var(--font-body);
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
 }
 
 h1, h2, h3 { margin: 0; line-height: 1.2; }
@@ -284,7 +290,7 @@ tbody tr:hover { background: var(--row-hover); }
     flex-direction: row; flex-wrap: wrap; align-items: center;
     padding: 12px 16px; gap: 12px;
   }
-  .side-nav { flex-direction: row; flex: 1; }
+  .side-nav { flex-direction: row; flex: 1; flex-wrap: wrap; }
   .side-foot {
     flex-direction: row; align-items: center; gap: 12px;
     border-top: 0; padding-top: 0; width: auto; margin-left: auto;
@@ -294,12 +300,52 @@ tbody tr:hover { background: var(--row-hover); }
   .card { padding: 18px; }
 }
 
-@media (max-width: 640px) {
+/* Tablet portrait: two-up forms get squeezed before 640px, so collapse
+   them one column at 768px (iPad portrait width). */
+@media (max-width: 768px) {
   .form-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
   .content { padding: 20px 14px 40px; }
   .card { padding: 16px; }
   .title { font-size: 22px; }
   .side-foot { width: 100%; margin-left: 0; }
+
+  /* Phone font floor: 11px labels are too small on a handset, so lift the
+     smallest metadata one step while keeping the desktop scale intact. */
+  th, .tag, .pill, .foot-head, .hero-fact-label, .stat-label, .chart-cap,
+  .summary-label, .section-kicker, .auth-kicker, .debug-meta, .debug-text,
+  .chat-tag, .fact-caveat, .chat-sources, .brand-sub {
+    font-size: 12px;
+  }
+  .hint, label, .linkbtn, .btn-small, .foot-hours li, .legend, .crumbs,
+  .reason-cell, .foot-legal, .debug-source {
+    font-size: 13.5px;
+  }
+  table { font-size: 13.5px; }
+  th, td { padding: 9px 10px; }
+
+  /* Dense list rows: stack the timestamp above the content instead of
+     fighting for one cramped line. */
+  .next-when { min-width: 0; width: 100%; }
+  .urgent-row { align-items: flex-start; }
+  .dash-head { flex-direction: column; }
+  .row-tight input { min-width: 0; }
+  .actions { flex-wrap: wrap; white-space: normal; }
+
+  /* Filter fields should use the full row on a phone. */
+  .filters { gap: 10px; }
+  .filters label { min-width: min(190px, 100%); flex: 1 1 160px; }
+}
+
+/* Very small phones (iPhone SE / 320px): give the chat composer room. */
+@media (max-width: 400px) {
+  .chat-input { min-width: 0; }
+  .chat-side { flex-direction: row; align-items: flex-end; }
+  .chat-bubble, .chat-confirm { max-width: 92%; }
+  .filters label { flex-basis: 100%; }
+  .row-tight input { min-width: 100%; }
 }
 
 /* --- iteration 2 --- */
@@ -578,7 +624,7 @@ tbody tr:hover { background: var(--row-hover); }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .legend .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .util-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
-.util-list li { display: grid; grid-template-columns: minmax(90px, auto) 1fr 28px; gap: 10px; align-items: center; font-size: 13px; }
+.util-list li { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-size: 13px; }
 .util-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .util-track { background: var(--line); border-radius: 999px; height: 10px; overflow: hidden; }
 .util-fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
@@ -722,9 +768,16 @@ tbody tr:hover { background: var(--row-hover); }
   background: var(--surface); border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 9;
 }
-.crumbs { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
-.crumbs strong { color: var(--ink); font-weight: 700; }
-@media (max-width: 640px) { .app-topbar-date { display: none; } .app-topbar { padding: 10px 14px; } }
+.crumbs {
+  display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted);
+  min-width: 0; overflow: hidden;
+}
+.crumbs strong { color: var(--ink); font-weight: 700; white-space: nowrap; }
+@media (max-width: 640px) {
+  .app-topbar-date { display: none; }
+  .app-topbar { padding: 10px 14px; }
+  .crumbs { font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+}
 
 /* ==========================================================================
    Professional pass: landing page sections
@@ -832,9 +885,19 @@ tbody tr:hover { background: var(--row-hover); }
   .hero-split { grid-template-columns: 1fr; gap: 18px; }
   .hero-art { order: -1; max-width: 460px; margin: 0 auto; }
 }
-@media (max-width: 760px) {
+/* iPad portrait (768px) and narrower: nav drops to its own centered row. */
+@media (max-width: 800px) {
   .topbar { flex-wrap: wrap; padding: 12px 16px; }
   .top-nav { order: 3; width: 100%; justify-content: center; padding-top: 8px; border-top: 1px solid var(--line); }
+}
+/* Small phones: tighten the brand and nav so nothing crowds the edge. */
+@media (max-width: 420px) {
+  .brand-name { font-size: 15px; }
+  .brand-sub { display: none; }
+  .top-nav a { padding: 8px 10px; font-size: 13.5px; }
+  .hero-title { font-size: 30px; }
+  .notfound-code { font-size: 56px; }
+  .cta-title { font-size: 20px; }
 }
 
 /* Anchor targets clear the sticky header (landing hero bar or app top bar). */
